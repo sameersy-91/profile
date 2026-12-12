@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<!--
+  Portfolio Studio — a single-file tool you run as a Claude.ai ARTIFACT.
+
+  What it does
+    1. Import   : read your résumé PDF (via Claude) and turn it into resume.json
+    2. Edit     : change any field, add projects, links, skills
+    3. Preview  : see the finished portfolio, styled like the course site
+    4. Publish  : push index.html + resume.json to your GitHub repo (GitHub Pages)
+    5. Update   : later, load resume.json back from the repo, edit, and publish again
+
+  How to use it: paste this file into a Claude.ai chat and ask for it as an HTML artifact,
+  or open the chat prompt in modules/07-capstone/lesson.md ("Create Artifacts in Claude.ai").
+
+  Notes
+    - The PDF step calls the Claude API from inside the artifact. That only works in Claude.ai.
+    - Whether an artifact may call api.github.com depends on your Claude.ai plan and settings.
+      If it can't, use "Download files" and upload them with GitHub's "Add file > Upload files".
+    - Nothing is stored between visits. The repo is your storage: load resume.json from it.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Portfolio Studio</title>
+<style id="site-css">
+:root{--ink:#0d0d0d;--ink-2:#1a1a1a;--ink-3:#2b2b2b;--paper:#fff;--surface:#f6f7f9;--surface-2:#eef0f3;--line:#e2e5ea;--line-strong:#cfd4dc;--text:#1a1a1a;--text-muted:#5a616b;--accent:#0696d7;--accent-deep:#005f87;--accent-soft:#e5f4fb;--amber:#e08700;--amber-soft:#fcf1dd;--green:#2e8540;--green-soft:#e4f3e7;--red:#c2362f;--red-soft:#fbe8e7;--maxw:1040px;--radius:12px;--shadow:0 1px 3px rgba(13,13,13,.08);--shadow-lg:0 8px 24px rgba(13,13,13,.12)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--paper);line-height:1.6;font-size:16px}
+.topbar{background:var(--ink);color:#fff;position:sticky;top:0;z-index:10}
+.topbar-inner{max-width:var(--maxw);margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:700}
+.brand-mark{background:var(--accent);color:#fff;border-radius:8px;width:36px;height:36px;display:grid;place-items:center;font-size:14px;font-weight:800}
+.brand small{display:block;font-weight:400;font-size:11px;color:#b9bdc4}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a,.nav button{color:#d6d9de;text-decoration:none;font-size:14px;padding:7px 12px;border-radius:8px;background:none;border:0;cursor:pointer;font-family:inherit}
+.nav a:hover,.nav button:hover{background:var(--ink-3);color:#fff}
+.nav .active{background:var(--accent);color:#fff}
+.hero{background:linear-gradient(135deg,var(--ink) 0%,#1d2a33 100%);color:#fff;padding:64px 24px 56px}
+.hero-inner{max-width:var(--maxw);margin:0 auto}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:12px}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+.hero p.lead{font-size:18px;color:#cfd4dc;max-width:68ch;margin:0 0 18px}
+.hero-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:#cfd4dc}
+.hero-meta a{color:#fff}
+main{max-width:var(--maxw);margin:0 auto;padding:48px 24px 32px}
+section{margin-bottom:48px}
+.section-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-deep);font-weight:700;margin:0 0 6px}
+h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.015em;line-height:1.2;margin:0 0 18px;font-weight:800}
+h3{font-size:18px;margin:0 0 6px}
+a{color:var(--accent-deep)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.card p{font-size:14.5px;color:var(--text-muted);margin:0 0 12px}
+.card .card-foot{margin-top:auto;font-size:13px;font-weight:600}
+.timeline .item{border-left:3px solid var(--accent);padding:0 0 22px 18px;margin-left:6px}
+.timeline .when{font-size:13px;color:var(--text-muted)}
+.timeline ul{margin:8px 0 0;padding-left:20px;color:var(--text-muted);font-size:15px}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-block;background:var(--accent-soft);color:var(--accent-deep);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+footer{background:var(--ink);color:#b9bdc4;padding:32px 24px}
+.footer-inner{max-width:var(--maxw);margin:0 auto;display:flex;flex-direction:column;gap:10px;font-size:13px}
+footer a{color:#d6d9de}
+.footer-links{display:flex;gap:16px;flex-wrap:wrap}
+.footer-brand>div:first-child{color:#fff;font-weight:600}
+/* studio-only */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:#fff}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--accent-deep)}
+.btn.ghost{background:#fff;color:var(--accent-deep);border:1px solid var(--line-strong)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid var(--line-strong)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:12px 0;font-size:14px}
+.callout.warn{border-color:var(--amber);background:var(--amber-soft)}
+.callout.ok{border-color:var(--green);background:var(--green-soft)}
+.callout.err{border-color:var(--red);background:var(--red-soft)}
+.callout p{margin:0}
+.entry{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+iframe{width:100%;height:70vh;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+pre{background:var(--ink-2);color:#e8eaed;padding:12px;border-radius:8px;overflow:auto;font-size:12.5px;max-height:320px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" id="brand-mark">PS</span>
+      <span><span id="brand-title">Portfolio Studio</span><small>Résumé to live portfolio, in one artifact</small></span>
+    </div>
+    <nav class="nav" id="tabs">
+      <button data-tab="import" class="active">1 Import</button>
+      <button data-tab="edit">2 Edit</button>
+      <button data-tab="preview">3 Preview</button>
+      <button data-tab="publish">4 Publish</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="margin:0;padding:40px 24px">
+  <div class="hero-inner">
+    <span class="eyebrow">Single source of truth: resume.json</span>
+    <h1 id="hero-title">Build, publish and keep your portfolio current</h1>
+    <p class="lead" style="margin:0">Import a PDF once. After that, edit here, add projects and links, and publish to GitHub Pages whenever something changes.</p>
+  </div>
+</section>
+
+<main>
+  <div id="status"></div>
+
+  <!-- 1 IMPORT -->
+  <section id="tab-import">
+    <p class="section-label">Step 1</p>
+    <h2>Import your résumé</h2>
+    <div class="panel">
+      <h3>Option A: use the chat (most reliable)</h3>
+      <p style="font-size:14px;color:var(--text-muted);margin:0 0 8px">Artifacts can't always call Claude directly. The chat can always read your PDF, so let it do the conversion and paste the result back here.</p>
+      <ol style="font-size:14px;margin:0 0 8px;padding-left:20px">
+        <li>Select <b>Copy prompt</b> below.</li>
+        <li>In the chat window, attach your résumé PDF and paste the prompt.</li>
+        <li>Copy the JSON Claude returns, then paste it in the last box on this page and select <b>Use this JSON</b>.</li>
+      </ol>
+      <div class="actions"><button class="btn" id="btn-copy-prompt">Copy prompt</button></div>
+    </div>
+    <div class="panel">
+      <h3>Option B: convert inside this page (may be blocked)</h3>
+      <label for="pdf">Résumé PDF</label>
+      <input type="file" id="pdf" accept="application/pdf">
+      <p style="font-size:13px;color:var(--text-muted)">Claude reads the PDF and returns structured JSON in the JSON Resume format. Review it in the Edit tab. Nothing is invented on purpose, but always check every date and number.</p>
+      <div class="actions"><button class="btn" id="btn-parse">Convert PDF to resume.json</button></div>
+    </div>
+    <div class="panel">
+      <label for="pasted">No PDF, or the PDF step is blocked? Paste your résumé text instead</label>
+      <textarea id="pasted" style="min-height:120px" placeholder="Paste résumé text here"></textarea>
+      <div class="actions"><button class="btn ghost" id="btn-parse-text">Convert pasted text</button></div>
+    </div>
+    <div class="panel">
+      <label for="loadjson">Paste resume.json here (from Option A, or a file you saved earlier)</label>
+      <textarea id="loadjson" style="min-height:90px" placeholder='{"basics": {...}}'></textarea>
+      <div class="actions"><button class="btn ghost" id="btn-load-json">Use this JSON</button></div>
+    </div>
+  </section>
+
+  <!-- 2 EDIT -->
+  <section id="tab-edit" class="hidden">
+    <p class="section-label">Step 2</p>
+    <h2>Edit your data</h2>
+    <div id="editor"></div>
+  </section>
+
+  <!-- 3 PREVIEW -->
+  <section id="tab-preview" class="hidden">
+    <p class="section-label">Step 3</p>
+    <h2>Preview your portfolio</h2>
+    <iframe id="preview" title="Portfolio preview" sandbox=""></iframe>
+    <div class="actions">
+      <button class="btn ghost" id="btn-dl-html">Download index.html</button>
+      <button class="btn ghost" id="btn-dl-json">Download resume.json</button>
+    </div>
+  </section>
+
+  <!-- 4 PUBLISH -->
+  <section id="tab-publish" class="hidden">
+    <p class="section-label">Step 4</p>
+    <h2>Publish to GitHub Pages</h2>
+    <div class="callout err"><p><b>Read before you create a token.</b> A personal access token (PAT) is a password for your GitHub repo. Anyone who has it can change that repo until it expires.</p>
+      <ul style="margin:8px 0 0;padding-left:20px">
+        <li><b>Never</b> paste it into a chat, email, document, issue, commit or screenshot.</li>
+        <li><b>Never</b> save it in <code>resume.json</code>, the repo, or this artifact's code. Do not publish or share this artifact while a token is typed in.</li>
+        <li>Give it <b>one repository</b>, <b>Contents: read and write</b> only, and a <b>1-day expiry</b>.</li>
+        <li>If it leaks, delete it at <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">github.com/settings/personal-access-tokens</a> straight away.</li>
+        <li>You don't need a token at all if you use the download and upload route below.</li>
+      </ul></div>
+    <div class="panel">
+      <div class="row">
+        <div><label for="gh-owner">GitHub username</label><input id="gh-owner" placeholder="your-handle"></div>
+        <div><label for="gh-repo">Repository</label><input id="gh-repo" placeholder="portfolio"></div>
+        <div><label for="gh-branch">Branch</label><input id="gh-branch" value="main"></div>
+      </div>
+      <label for="gh-token">Token (needed to publish; optional to load from a public repo)</label>
+      <input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_...">
+      <div class="actions">
+        <button class="btn" id="btn-publish">Publish index.html and resume.json</button>
+        <button class="btn ghost" id="btn-load-repo">Load resume.json from repo</button>
+      </div>
+      <p id="live-url" style="font-size:14px"></p>
+    </div>
+    <div class="panel" id="token-help">
+      <h3>Create your token</h3>
+      <p style="font-size:14px;color:var(--text-muted);margin:0 0 8px">Fill in your username and repository above. These links and steps update to match.</p>
+      <ol id="token-steps" style="font-size:14px;padding-left:20px;margin:0"></ol>
+    </div>
+    <div class="callout"><p><b>If publishing is blocked here</b> (the artifact can't reach GitHub), use <b>Download</b> in the Preview tab, then on GitHub choose <b>Add file → Upload files</b> and drop in both files. Turn on Pages under <b>Settings → Pages</b>.</p></div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div>Tech Writer's Tribe · AI-powered documentation mastery</div>
+      <p style="margin:0">Portfolio Studio is the Module 7 capstone tool. The portfolio it generates uses the same header, hero and footer style as the course site.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/AmanProjects/TWTAI-Batch4">Course repository</a>
+      <a href="https://jsonresume.org/schema/">JSON Resume schema</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+// ---------- state ----------
+let data = { basics:{name:"",label:"",email:"",phone:"",url:"",summary:"",location:{city:"",region:""},profiles:[]}, work:[], projects:[], education:[], skills:[] };
+const $ = (id) => document.getElementById(id);
+const CLAUDE_MODEL = "claude-sonnet-5-5";
+// Claude sets this to your first name when it creates the artifact (see the lesson prompt).
+const STUDIO_OWNER = "";
+
+// Personal touch: header and hero use your name. Falls back to the name in resume.json once loaded.
+function personalize(){
+  const first=(STUDIO_OWNER||"").trim()||String((data.basics&&data.basics.name)||"").trim().split(/\s+/)[0]||"";
+  const possessive=first?(/s$/i.test(first)?first+"'":first+"'s"):"";
+  $("brand-title").textContent=possessive?possessive+" Portfolio Studio":"Portfolio Studio";
+  $("page-title").textContent=$("brand-title").textContent;
+  $("brand-mark").textContent=first?first[0].toUpperCase():"PS";
+  $("hero-title").textContent=first?`Welcome, ${first}. Let's build your portfolio`:"Build, publish and keep your portfolio current";
+}
+
+// ---------- helpers ----------
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);}
+// Only allow http(s) and mailto links so pasted data can't smuggle javascript: URLs.
+function safeUrl(u){u=String(u||"").trim();return /^(https?:\/\/|mailto:)/i.test(u)?u:"";}
+function say(msg,kind){$("status").innerHTML=msg?`<div class="callout ${kind||""}"><p>${esc(msg)}</p></div>`:"";window.scrollTo({top:0,behavior:"smooth"});}
+function b64(bytes){let s="";const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));return btoa(s);}
+function utf8b64(str){return b64(new TextEncoder().encode(str));}
+function fromB64utf8(b){const bin=atob(b.replace(/\s/g,""));return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));}
+function normalize(d){
+  d=d&&typeof d==="object"?d:{};
+  d.basics=d.basics||{};d.basics.location=d.basics.location||{};d.basics.profiles=d.basics.profiles||[];
+  for(const k of ["work","projects","education","skills"])d[k]=Array.isArray(d[k])?d[k]:[];
+  d.work.forEach(w=>w.highlights=w.highlights||[]);d.projects.forEach(p=>p.highlights=p.highlights||[]);
+  d.skills.forEach(s=>s.keywords=s.keywords||[]);
+  return d;
+}
+
+// ---------- tabs ----------
+function showTab(t){
+  personalize();
+  for(const id of ["import","edit","preview","publish"])$("tab-"+id).classList.toggle("hidden",id!==t);
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
+  if(t==="edit")renderEditor();
+  if(t==="preview")$("preview").srcdoc=buildSite(data);
+}
+personalize();
+$("tabs").addEventListener("click",e=>{if(e.target.dataset.tab)showTab(e.target.dataset.tab);});
+
+// ---------- 1 import: PDF or text -> resume.json via Claude ----------
+const PARSE_PROMPT = `Convert this résumé into JSON that follows the JSON Resume schema (https://jsonresume.org/schema/).
+Return ONLY a JSON object, no commentary, with these keys:
+basics {name,label,email,phone,url,summary,location{city,region},profiles[{network,username,url}]},
+work[{name,position,startDate,endDate,summary,highlights[]}],
+projects[{name,description,url,highlights[]}],
+education[{institution,area,studyType,startDate,endDate}],
+skills[{name,keywords[]}].
+Rules: use ONLY facts present in the résumé. Never invent employers, dates, numbers or links. Use "" for unknown fields. Dates as YYYY-MM. Leave endDate "" for a current role.`;
+
+async function askClaude(content){
+  // Text only: some artifact hosts expose window.claude.complete instead of open network access.
+  if(typeof content==="string"&&window.claude&&typeof window.claude.complete==="function"){
+    const text=await window.claude.complete(content);
+    const m=String(text).match(/\{[\s\S]*\}/);if(!m)throw new Error("Claude did not return JSON. Try again.");
+    return normalize(JSON.parse(m[0]));
+  }
+  let res;
+  try{res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:CLAUDE_MODEL,max_tokens:8000,messages:[{role:"user",content}]})});}
+  catch(e){throw new Error("This artifact can't reach Claude directly (the sandbox blocked the request). Use Option A: convert your PDF in the chat, then paste the JSON below.");}
+  if(!res.ok)throw new Error("Claude request failed ("+res.status+"). This step only works inside Claude.ai artifacts.");
+  const j=await res.json();
+  const text=(j.content||[]).map(b=>b.text||"").join("");
+  const m=text.match(/\{[\s\S]*\}/);
+  if(!m)throw new Error("Claude did not return JSON. Try again.");
+  return normalize(JSON.parse(m[0]));
+}
+async function runParse(content,btn){
+  btn.disabled=true;say("Reading your résumé…");
+  try{data=await askClaude(content);say("Done. Review every field in the Edit tab before you publish.","ok");showTab("edit");}
+  catch(e){say(e.message,"err");}finally{btn.disabled=false;}
+}
+$("btn-parse").onclick=async()=>{
+  const f=$("pdf").files[0];if(!f)return say("Choose a PDF first.","warn");
+  const bytes=new Uint8Array(await f.arrayBuffer());
+  runParse([{type:"document",source:{type:"base64",media_type:"application/pdf",data:b64(bytes)}},{type:"text",text:PARSE_PROMPT}],$("btn-parse"));
+};
+$("btn-parse-text").onclick=()=>{
+  const t=$("pasted").value.trim();if(!t)return say("Paste your résumé text first.","warn");
+  runParse(PARSE_PROMPT+"\n\nRÉSUMÉ:\n"+t,$("btn-parse-text"));
+};
+$("btn-copy-prompt").onclick=async()=>{
+  const txt=PARSE_PROMPT+"\n\nThe résumé is the attached PDF. Reply with the JSON object only, inside a single code block.";
+  try{await navigator.clipboard.writeText(txt);say("Prompt copied. Attach your PDF in the chat, paste it, and send.","ok");}
+  catch(e){$("pasted").value=txt;say("Couldn't use the clipboard. The prompt is in the text box below. Select it and copy it manually.","warn");}
+};
+$("btn-load-json").onclick=()=>{
+  try{const raw=$("loadjson").value,m=raw.match(/\{[\s\S]*\}/);data=normalize(JSON.parse(m?m[0]:raw));say("Loaded.","ok");showTab("edit");}
+  catch(e){say("That isn't valid JSON: "+e.message,"err");}
+};
+
+// ---------- 2 edit ----------
+// Each repeating section is described once; the editor is generated from this table.
+const SECTIONS={
+  work:{title:"Experience",add:()=>({name:"",position:"",startDate:"",endDate:"",summary:"",highlights:[]}),
+    fields:[["name","Company"],["position","Role"],["startDate","Start (YYYY-MM)"],["endDate","End (blank if current)"],["summary","Summary","area"],["highlights","Highlights (one per line)","lines"]]},
+  projects:{title:"Projects and sample work",add:()=>({name:"",description:"",url:"",highlights:[]}),
+    fields:[["name","Project name"],["url","Link (https://…)"],["description","Description","area"],["highlights","Details or outcomes (one per line)","lines"]]},
+  education:{title:"Education",add:()=>({institution:"",area:"",studyType:"",startDate:"",endDate:""}),
+    fields:[["institution","Institution"],["studyType","Degree"],["area","Field"],["startDate","Start"],["endDate","End"]]},
+  skills:{title:"Skills",add:()=>({name:"",keywords:[]}),
+    fields:[["name","Group name"],["keywords","Skills (comma separated)","csv"]]}
+};
+function field(path,label,val,kind){
+  const id=`f:${path}`;
+  if(kind==="area")return `<label for="${id}">${esc(label)}</label><textarea id="${id}" data-p="${path}" data-k="area">${esc(val)}</textarea>`;
+  if(kind==="lines")return `<label for="${id}">${esc(label)}</label><textarea id="${id}" data-p="${path}" data-k="lines">${esc((val||[]).join("\n"))}</textarea>`;
+  if(kind==="csv")return `<label for="${id}">${esc(label)}</label><input id="${id}" data-p="${path}" data-k="csv" value="${esc((val||[]).join(", "))}">`;
+  return `<label for="${id}">${esc(label)}</label><input id="${id}" data-p="${path}" value="${esc(val)}">`;
+}
+function renderEditor(){
+  const b=data.basics;
+  let h=`<div class="panel"><h3>Profile</h3><div class="row">
+    ${field("basics.name","Name",b.name)}${field("basics.label","Headline",b.label)}
+    ${field("basics.email","Email",b.email)}${field("basics.url","Website",b.url)}
+    ${field("basics.location.city","City",b.location.city)}${field("basics.location.region","Region or country",b.location.region)}
+    </div>${field("basics.summary","Summary",b.summary,"area")}
+    <h3 style="margin-top:16px">Profile links (LinkedIn, GitHub, blog…)</h3>`;
+  b.profiles.forEach((p,i)=>{h+=`<div class="entry"><div class="row">${field(`basics.profiles.${i}.network`,"Network",p.network)}${field(`basics.profiles.${i}.url`,"URL",p.url)}</div>
+    <div class="actions"><button class="btn danger" data-del="basics.profiles.${i}">Remove</button></div></div>`;});
+  h+=`<div class="actions"><button class="btn ghost" data-add="basics.profiles">Add a link</button></div></div>`;
+  for(const [key,def] of Object.entries(SECTIONS)){
+    h+=`<div class="panel"><h3>${def.title}</h3>`;
+    data[key].forEach((item,i)=>{
+      h+=`<div class="entry"><div class="row">${def.fields.map(([k,l,kind])=>kind?"":field(`${key}.${i}.${k}`,l,item[k])).join("")}</div>
+        ${def.fields.filter(f=>f[2]).map(([k,l,kind])=>field(`${key}.${i}.${k}`,l,item[k],kind)).join("")}
+        <div class="actions"><button class="btn danger" data-del="${key}.${i}">Remove</button></div></div>`;
+    });
+    h+=`<div class="actions"><button class="btn ghost" data-add="${key}">Add ${key==="projects"?"a project":"an entry"}</button></div></div>`;
+  }
+  h+=`<div class="actions"><button class="btn" onclick="showTab('preview')">Preview portfolio</button></div>`;
+  $("editor").innerHTML=h;
+}
+function getAt(path){return path.split(".").reduce((o,k)=>o&&o[k],data);}
+function setAt(path,v){const ks=path.split(".");const last=ks.pop();const o=ks.reduce((o,k)=>o[k],data);o[last]=v;}
+$("editor").addEventListener("input",e=>{
+  const t=e.target;if(!t.dataset.p)return;
+  const k=t.dataset.k;
+  setAt(t.dataset.p,k==="lines"?t.value.split("\n").map(s=>s.trim()).filter(Boolean):k==="csv"?t.value.split(",").map(s=>s.trim()).filter(Boolean):t.value);
+});
+$("editor").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.add){
+    if(t.dataset.add==="basics.profiles")data.basics.profiles.push({network:"",url:""});
+    else data[t.dataset.add].push(SECTIONS[t.dataset.add].add());
+    renderEditor();
+  }
+  if(t.dataset.del){
+    const ks=t.dataset.del.split(".");const idx=+ks.pop();getAt(ks.join(".")).splice(idx,1);renderEditor();
+  }
+});
+
+// ---------- the portfolio site (same header, hero, footer style as the course site) ----------
+function buildSite(d){
+  d=normalize(JSON.parse(JSON.stringify(d)));
+  const b=d.basics;const name=b.name||"Your name";
+  const initials=name.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join("").toUpperCase()||"ME";
+  const loc=[b.location.city,b.location.region].filter(Boolean).join(", ");
+  const links=[...(b.email?[{n:"Email",u:"mailto:"+b.email}]:[]),...(b.url?[{n:"Website",u:b.url}]:[]),...b.profiles.map(p=>({n:p.network||"Link",u:p.url}))].filter(l=>safeUrl(l.u));
+  const range=(a,z)=>[a,z||(a?"Present":"")].filter(Boolean).join(" – ");
+  const nav=[["experience",d.work.length],["projects",d.projects.length],["education",d.education.length],["skills",d.skills.length]].filter(x=>x[1]).map(x=>`<a href="#${x[0]}">${x[0][0].toUpperCase()+x[0].slice(1)}</a>`).join("");
+  const css=document.getElementById("site-css").textContent.split("/* studio-only */")[0];
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${esc(name)} — Portfolio</title><style>${css}</style></head><body>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><span class="brand-mark">${esc(initials)}</span><span>${esc(name)}<small>${esc(b.label)}</small></span></a><nav class="nav">${nav}</nav></div></header>
+<section class="hero" id="top" style="margin:0"><div class="hero-inner"><span class="eyebrow">${esc(b.label||"Portfolio")}</span><h1>${esc(name)}</h1>${b.summary?`<p class="lead">${esc(b.summary)}</p>`:""}<div class="hero-meta">${loc?`<span>${esc(loc)}</span>`:""}${links.map(l=>`<a href="${esc(safeUrl(l.u))}" rel="noopener">${esc(l.n)}</a>`).join("")}</div></div></section>
+<main>
+${d.work.length?`<section id="experience"><p class="section-label">Career</p><h2>Experience</h2><div class="timeline">${d.work.map(w=>`<div class="item"><h3>${esc(w.position)}${w.name?" · "+esc(w.name):""}</h3><div class="when">${esc(range(w.startDate,w.endDate))}</div>${w.summary?`<p>${esc(w.summary)}</p>`:""}${w.highlights.length?`<ul>${w.highlights.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`).join("")}</div></section>`:""}
+${d.projects.length?`<section id="projects"><p class="section-label">Selected work</p><h2>Projects</h2><div class="card-grid">${d.projects.map(p=>`<div class="card"><h3>${esc(p.name)}</h3>${p.description?`<p>${esc(p.description)}</p>`:""}${p.highlights.length?`<ul style="margin:0 0 12px;padding-left:18px;font-size:14px;color:var(--text-muted)">${p.highlights.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${safeUrl(p.url)?`<a class="card-foot" href="${esc(safeUrl(p.url))}" rel="noopener">View project →</a>`:""}</div>`).join("")}</div></section>`:""}
+${d.education.length?`<section id="education"><p class="section-label">Learning</p><h2>Education</h2><div class="timeline">${d.education.map(e=>`<div class="item"><h3>${esc([e.studyType,e.area].filter(Boolean).join(", "))}</h3><div class="when">${esc(e.institution)}${e.startDate||e.endDate?" · "+esc(range(e.startDate,e.endDate)):""}</div></div>`).join("")}</div></section>`:""}
+${d.skills.length?`<section id="skills"><p class="section-label">Toolbox</p><h2>Skills</h2>${d.skills.map(s=>`<h3>${esc(s.name)}</h3><div class="tag-row" style="margin-bottom:14px">${s.keywords.map(k=>`<span class="pill">${esc(k)}</span>`).join("")}</div>`).join("")}</section>`:""}
+</main>
+<footer><div class="footer-inner"><div class="footer-brand"><div>${esc(name)}${b.label?" · "+esc(b.label):""}</div></div><div class="footer-links">${links.map(l=>`<a href="${esc(safeUrl(l.u))}" rel="noopener">${esc(l.n)}</a>`).join("")}</div><div>© ${new Date().getFullYear()} ${esc(name)}</div></div></footer>
+</body></html>`;
+}
+
+// ---------- downloads ----------
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+const jsonText=()=>JSON.stringify(data,null,2)+"\n";
+$("btn-dl-html").onclick=()=>download("index.html",buildSite(data),"text/html");
+$("btn-dl-json").onclick=()=>download("resume.json",jsonText(),"application/json");
+
+// ---------- token helper: links built from the repo details above ----------
+function renderTokenSteps(){
+  const owner=encodeURIComponent($("gh-owner").value.trim()),repo=encodeURIComponent($("gh-repo").value.trim());
+  const ready=owner&&repo;
+  const q=new URLSearchParams({name:"Portfolio Studio",description:"Publish portfolio files. Delete after use.",expires_in:"1",contents:"write"});
+  if(owner)q.set("target_name",$("gh-owner").value.trim());
+  const create="https://github.com/settings/personal-access-tokens/new?"+q.toString();
+  const steps=[
+    ready?`Make sure the repository exists: <a href="https://github.com/${owner}/${repo}" target="_blank" rel="noopener">github.com/${owner}/${repo}</a>. If it doesn't, <a href="https://github.com/new?name=${repo}" target="_blank" rel="noopener">create it</a> (public, with a README).`:"Enter your username and repository above to get your links.",
+    `<a href="${esc(create)}" target="_blank" rel="noopener">Open the token page</a>. Name, 1-day expiry and <b>Contents: Read and write</b> are filled in for you. Check them before you continue.`,
+    `Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick ${ready?`<b>${esc($("gh-repo").value.trim())}</b>`:"your portfolio repository"}. Leave every other permission as "No access".`,
+    `Select <b>Generate token</b>, copy it once (GitHub never shows it again), and paste it into the Token box above.`,
+    ready?`Turn on Pages, once: <a href="https://github.com/${owner}/${repo}/settings/pages" target="_blank" rel="noopener">repository settings → Pages</a>, source <b>Deploy from a branch</b>, branch <b>${esc($("gh-branch").value.trim()||"main")}</b>, folder <b>/ (root)</b>.`:"Turn on Pages under the repository's Settings → Pages.",
+    `When you're done, <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">delete the token</a>. You can make a new one for the next update.`
+  ];
+  $("token-steps").innerHTML=steps.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join("");
+}
+["gh-owner","gh-repo","gh-branch"].forEach(id=>$(id).addEventListener("input",renderTokenSteps));
+renderTokenSteps();
+
+// ---------- 4 publish / load via the GitHub contents API ----------
+function gh(){
+  const owner=$("gh-owner").value.trim(),repo=$("gh-repo").value.trim(),branch=$("gh-branch").value.trim()||"main",token=$("gh-token").value.trim();
+  if(!owner||!repo)throw new Error("Enter your GitHub username and repository name.");
+  return {owner,repo,branch,token};
+}
+async function api(method,path,{token},body){
+  const res=await fetch("https://api.github.com"+path,{method,headers:{"Accept":"application/vnd.github+json",...(token?{"Authorization":"Bearer "+token}:{})},body:body?JSON.stringify(body):undefined});
+  return res;
+}
+async function putFile(g,path,content,message){
+  const url=`/repos/${g.owner}/${g.repo}/contents/${path}`;
+  const cur=await api("GET",`${url}?ref=${encodeURIComponent(g.branch)}`,g);
+  const sha=cur.ok?(await cur.json()).sha:undefined;           // file exists: update it
+  if(!cur.ok&&cur.status!==404)throw new Error(`GitHub said ${cur.status} while checking ${path}. Check the repo name and token.`);
+  const res=await api("PUT",url,g,{message,content:utf8b64(content),branch:g.branch,...(sha?{sha}:{})});
+  if(!res.ok)throw new Error(`Could not write ${path} (${res.status}). The token needs Contents: read and write on this repo.`);
+}
+$("btn-publish").onclick=async()=>{
+  let g;try{g=gh();if(!g.token)throw new Error("Paste a token to publish.");}catch(e){return say(e.message,"warn");}
+  const btn=$("btn-publish");btn.disabled=true;say("Publishing…");
+  try{
+    await putFile(g,"resume.json",jsonText(),"Update resume.json from Portfolio Studio");
+    await putFile(g,"index.html",buildSite(data),"Update portfolio from Portfolio Studio");
+    const url=`https://${g.owner}.github.io/${g.repo}/`;
+    say("Published. GitHub Pages can take a minute to refresh.","ok");
+    $("live-url").innerHTML=`Your site: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a> (turn on Pages under Settings → Pages if it shows a 404).`;
+  }catch(e){say(e.message+" If the artifact can't reach GitHub at all, use the Download buttons instead.","err");}
+  finally{btn.disabled=false;}
+};
+$("btn-load-repo").onclick=async()=>{
+  let g;try{g=gh();}catch(e){return say(e.message,"warn");}
+  say("Loading…");
+  try{
+    const res=await api("GET",`/repos/${g.owner}/${g.repo}/contents/resume.json?ref=${encodeURIComponent(g.branch)}`,g);
+    if(!res.ok)throw new Error(`No resume.json found (${res.status}). Check the names, or the repo may be private and need a token.`);
+    data=normalize(JSON.parse(fromB64utf8((await res.json()).content)));
+    say("Loaded resume.json from your repo. Edit and publish again.","ok");showTab("edit");
+  }catch(e){say(e.message,"err");}
+};
+</script>
+</body>
+</html>

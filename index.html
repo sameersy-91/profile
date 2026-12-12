@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Portfolio</title>
+  <meta name="description" content="Professional portfolio generated from resume.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header id="hero"></header>
+
+  <main id="main">
+    <section id="summary-section" aria-labelledby="summary-h" hidden>
+      <h2 id="summary-h">Summary</h2>
+      <p id="summary"></p>
+    </section>
+
+    <section id="experience-section" aria-labelledby="experience-h" hidden>
+      <h2 id="experience-h">Career Timeline</h2>
+      <div id="work-list"></div>
+    </section>
+
+    <section id="projects-section" aria-labelledby="projects-h" hidden>
+      <h2 id="projects-h">Projects</h2>
+      <div id="project-list"></div>
+    </section>
+
+    <section id="skills-section" aria-labelledby="skills-h" hidden>
+      <h2 id="skills-h">Skills</h2>
+      <div id="skill-list"></div>
+    </section>
+
+    <section id="education-section" aria-labelledby="education-h" hidden>
+      <h2 id="education-h">Education</h2>
+      <div id="edu-list"></div>
+    </section>
+
+    <section id="certificates-section" aria-labelledby="certificates-h" hidden>
+      <h2 id="certificates-h">Certifications</h2>
+      <div id="cert-list"></div>
+    </section>
+
+    <section id="languages-section" aria-labelledby="languages-h" hidden>
+      <h2 id="languages-h">Languages</h2>
+      <div id="lang-list"></div>
+    </section>
+
+    <section id="contact-section" aria-labelledby="contact-h" hidden>
+      <h2 id="contact-h">Get In Touch</h2>
+      <a id="contact-btn" class="btn">Email me</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built from <code>resume.json</code> · <a href="https://jsonresume.org/schema/">JSON Resume schema</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

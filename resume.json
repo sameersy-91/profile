@@ -1,0 +1,112 @@
+{
+  "basics": {
+    "name": "Syed Sameer",
+    "label": "Senior Technical Writer",
+    "email": "sameersyed91@gmail.com",
+    "phone": "+91-9739666580",
+    "summary": "Senior Technical Writer with 13 years of experience creating structured product documentation for enterprise software, cloud platforms, DBaaS, and data storage solutions. Experienced in DITA XML, CCMS environments, topic-based authoring, reusable information architecture, API documentation, and docs-as-code workflows. Strong technical understanding of database storage, block storage, snapshots, backup and recovery, cloning, disaster recovery, and cloud infrastructure. Skilled at translating complex technical concepts into clear, user-focused content while collaborating with engineering, product management, support, and customer-facing teams."
+  },
+  "work": [
+    {
+      "name": "Tessell",
+      "position": "Senior Technical Writer",
+      "startDate": "2025-08",
+      "endDate": "2026-09",
+      "highlights": [
+        "Documented database and storage management capabilities, including provisioning, administration, monitoring, backup, recovery, snapshots, and cloning",
+        "Created documentation for snapshots, backup policies, point-in-time recovery, disaster recovery, and database cloning workflows",
+        "Documented storage and infrastructure capabilities across AWS, Azure, and GCP, covering compute, storage, networking, security, and availability",
+        "Performed hands-on feature validation and product exploration before documentation development"
+      ]
+    },
+    {
+      "name": "Mphasis",
+      "position": "Senior Technical Writer",
+      "startDate": "2023-08",
+      "endDate": "2025-08",
+      "highlights": [
+        "Created installation guides, online help, release notes, and configuration documentation for enterprise software products",
+        "Developed structured and reusable content using XMetaL, MadCap Flare, and RWS Tridion Docs",
+        "Participated in product demonstrations, testing activities, and release-readiness reviews to build hands-on product knowledge",
+        "Created technical illustrations and workflow graphics using Adobe Illustrator and Snagit"
+      ]
+    },
+    {
+      "name": "Akkodis",
+      "position": "Technical Writer",
+      "startDate": "2021-01",
+      "endDate": "2023-07",
+      "highlights": [
+        "Created structured documentation using DITA-based authoring principles, following the Microsoft Writing Style Guide",
+        "Developed technical illustrations, process flowcharts, and screenshots using Snagit to improve content comprehension",
+        "Managed document versioning and deliverable publishing through SharePoint Online",
+        "Mentored new team members on authoring standards, documentation processes, and project-specific requirements"
+      ]
+    },
+    {
+      "name": "Tech Mahindra",
+      "position": "Technical Writer",
+      "startDate": "2017-11",
+      "endDate": "2020-11",
+      "highlights": [
+        "Created and maintained product documentation using MadCap Flare, following established authoring and publishing standards",
+        "Researched and analyzed technical source materials to develop user manuals, product documentation, and release notes",
+        "Worked within Agile/Scrum development teams, using Jira to track documentation assignments, product changes, and deliverables"
+      ]
+    },
+    {
+      "name": "Capgemini",
+      "position": "Technical Writer",
+      "startDate": "2012-12",
+      "endDate": "2017-11",
+      "highlights": [
+        "Developed, maintained, and published end-user documentation for enterprise software products, incorporating product changes and release updates",
+        "Gathered and analyzed customer feedback to identify documentation gaps and improve content clarity and usability",
+        "Conducted peer reviews to improve technical accuracy, consistency, and adherence to documentation standards"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "P.E.S. Institute of Technology (Now PES University), Bengaluru",
+      "studyType": "Bachelor of Technology",
+      "area": "Mechanical Engineering",
+      "startDate": "2008",
+      "endDate": "2012",
+      "score": "7.6 CGPA"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Documentation & Authoring",
+      "keywords": ["DITA XML", "Topic-Based Authoring", "Structured Authoring", "Information Architecture", "Content Reuse", "User Guides", "Online Help", "Installation Guides", "Release Notes", "API Documentation"]
+    },
+    {
+      "name": "Storage, Database & Infrastructure",
+      "keywords": ["Database Storage", "Block Storage", "Snapshots", "Cloning", "Backup & Recovery", "Point-in-Time Recovery", "Disaster Recovery", "Cloud Infrastructure", "Storage Management"]
+    },
+    {
+      "name": "CCMS & Authoring Tools",
+      "keywords": ["RWS Tridion Docs", "XMetaL", "Oxygen XML Author", "Arbortext Editor", "MadCap Flare", "Adobe FrameMaker"]
+    },
+    {
+      "name": "Docs-as-Code & Collaboration",
+      "keywords": ["GitHub", "GitBook", "Markdown", "Jira", "Confluence", "Agile Documentation Workflows"]
+    },
+    {
+      "name": "API & Developer Documentation",
+      "keywords": ["Swagger/OpenAPI", "Postman", "REST APIs"]
+    },
+    {
+      "name": "Graphics & Publishing",
+      "keywords": ["Adobe Acrobat", "Adobe Illustrator", "Snagit"]
+    }
+  ],
+  "languages": [
+    { "language": "English", "fluency": "IELTS total band score 7 of 9" },
+    { "language": "German", "fluency": "A2 level proficiency (Goethe Institute A1 certificate)" }
+  ],
+  "certificates": [
+    { "name": "A1 certificate (German)", "issuer": "Goethe Institute" }
+  ]
+}
